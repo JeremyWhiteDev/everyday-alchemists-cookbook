@@ -1,0 +1,14 @@
+{
+  "name": "everyday-alchemists-cookbook",
+  "version": "0.1.0",
+  "description": "A daily journal you talk to. The System AI judges your day and hands out XP, levels and ridiculous achievements.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node server.mjs --demo",
+    "test": "node --test test/server.test.mjs"
+  }
+}

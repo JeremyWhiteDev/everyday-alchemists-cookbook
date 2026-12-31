@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Everyday Alchemist's Cookbook</title>
+<meta name="claude:search" content="A daily journal you talk to. Speak or type about your day, a dungeon-style System AI, played by Claude, asks follow-up questions, then writes the entry and awards XP, levels and freshly written, ridiculous merit badges. Past entries can be searched, edited and exported, and rulings can be appealed. Marigold and brick red with stitched patches. Also called a gamified diary or life RPG log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7b92f,#2b1013);--ink:light-dark(#2b1013,#ffe9bd);
+--card:light-dark(#ffffff,#42191d);--mine:light-dark(#2b1013,#f7b92f);--mineink:light-dark(#fff,#2b1013);
+--red:light-dark(#b52a1c,#d8432f);--line:light-dark(#2b101333,#ffe9bd33);--soft:light-dark(#5c3520,#e2bd8c);--slot:#ffffff80}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3,.num{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.1;margin:0;overflow-wrap:break-word}
+p{margin:0}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:12px;background:none;font-weight:700;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button.ink{background:var(--mine);border-color:var(--mine);color:var(--mineink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,textarea{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px;font-size:16px;width:100%}
+.wrap{width:100%;max-width:860px;margin:0 auto;padding-inline:16px}
+header .wrap{display:flex;gap:14px;align-items:center;padding-block:12px 10px}
+header svg{width:76px;height:76px;flex:none}
+#who{flex:1}#rank{font-size:clamp(18px,4.6vw,28px)}
+#bar{height:14px;border-radius:7px;border:2px solid var(--ink);margin:6px 0 3px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--red);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+#stats{font-size:14px;display:flex;flex-wrap:wrap;gap:0 14px;font-weight:600}
+#sound{width:44px;padding:0;flex:none;display:grid;place-items:center}#slot{width:44px;height:44px;flex:none}
+#sound svg{width:22px;height:22px}
+#sash{background:var(--red);flex:none;border-block:2px dashed var(--slot);outline:5px solid var(--red);margin-block:5px}
+#sash .wrap{display:flex;gap:10px;overflow:hidden;padding-block:8px}
+#sash svg{width:64px;height:64px;flex:none}
+nav{flex:none}nav .wrap{display:flex;gap:6px;padding-block:10px 8px}
+nav button{flex:1;border-color:transparent;padding-inline:6px}nav button[aria-current=page]{background:var(--mine);color:var(--mineink)}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+main>.wrap{padding-block:8px 24px}
+#chat{display:flex;flex-direction:column;gap:10px}
+.b{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.c{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
+.u{background:var(--mine);color:var(--mineink);align-self:flex-end;border-bottom-right-radius:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:14px;color:var(--soft);font-weight:600}
+.err{background:var(--card);border:2px solid var(--red);border-radius:12px;padding:10px 14px}
+#dock{flex:none;border-top:2px solid var(--line)}#dock .wrap{padding-block:10px max(12px,env(safe-area-inset-bottom))}
+#send{display:flex;gap:8px;align-items:flex-end}#box{resize:none;max-height:34vh;min-height:48px}
+#mic,#sendb{width:48px;height:48px;padding:0;flex:none;display:grid;place-items:center}#mic svg,#sendb svg{width:24px;height:24px}
+#mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#under{margin-top:8px;justify-content:space-between}
+#day{width:auto;min-height:44px;padding:6px 10px}
+.panel{background:var(--card);border-radius:18px;padding:18px}
+#reveal .panel{text-align:center;padding:24px 18px;display:grid;gap:14px;justify-items:center}
+#reveal h2{font-size:clamp(26px,7vw,42px)}#reveal .big{width:min(46vw,210px);height:auto}
+#reveal .say{font-size:18px;max-width:34em;white-space:pre-wrap}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+.xp{width:100%;max-width:30em;text-align:left;border-collapse:collapse}.xp td{padding:6px 0;border-bottom:1px dashed var(--line);vertical-align:top}.xp td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+#list{display:grid;gap:10px;margin-top:12px}
+summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;min-height:44px}summary::-webkit-details-marker{display:none}
+summary div{flex:1}summary h3{font-size:18px}summary .num{color:var(--red);white-space:nowrap}
+.body{display:grid;gap:14px;margin-top:14px}.body ul{margin:0;padding-left:20px}.body h4{margin:0 0 4px;font-size:15px}
+.ach{display:flex;gap:12px;align-items:flex-start}.ach svg{width:68px;height:68px;flex:none}.ach h3{font-size:17px}.ach p{overflow-wrap:anywhere}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.empty{text-align:center;padding:36px 18px;display:grid;gap:10px;justify-items:center}.empty svg{width:130px;height:130px;opacity:.75}
+.tl{display:grid;gap:8px}.tl p{white-space:pre-wrap;overflow-wrap:anywhere}
+label{font-weight:700;font-size:15px;display:grid;gap:4px}
+.dots{animation:dots 1.4s infinite alternate}@keyframes dots{to{opacity:.4}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:560px){#sash{display:none}}
+</style></head><body>
+<header><div class="wrap"><span id="lvl"></span><div id="who"><h1 id="rank">Unranked human</h1>
+<div id="bar" role="progressbar" aria-label="XP to next level" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div><div id="stats">Opening your journal…</div></div>
+<button id="sound" aria-pressed="false" aria-label="Read replies aloud" title="Read replies aloud" hidden></button><span id="slot" hidden></span></div></header>
+<div id="sash" aria-hidden="true"><div class="wrap"></div></div>
+<nav aria-label="Views"><div class="wrap"><button data-v="talk">Talk</button><button data-v="log">Entries</button><button data-v="badges">Badges</button></div></nav>
+<main id="main">
+<div class="wrap" id="v-talk"><div id="chat" aria-live="polite"></div><div id="reveal" hidden></div></div>
+<div class="wrap" id="v-log" hidden><div class="row"><input id="q" type="search" placeholder="Search entries and badges" aria-label="Search entries and badges" style="flex:1"><button id="export" hidden>Export</button></div><div id="list"></div></div>
+<div class="wrap" id="v-badges" hidden><div id="wall"></div></div>
+</main>
+<div id="dock"><div class="wrap">
+<form id="send"><textarea id="box" rows="1" placeholder="Tell me about your day" aria-label="Tell me about your day"></textarea>
+<button type="button" id="mic" aria-pressed="false" aria-label="Talk" hidden></button>
+<button class="ink" id="sendb" aria-label="Send"></button></form>
+<p class="note" id="hint" hidden></p>
+<div class="row" id="under"><input type="date" id="day" aria-label="Date of this entry"><button class="go" id="finish" disabled>Judge my day</button></div>
+</div></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const num=n=>Number(n).toLocaleString();
+
+/* ---------- patches ---------- */
+const ICONS={
+skull:'<path d="M24 5C13 5 6 12 6 22c0 6 3 10 7 12v7h22v-7c4-2 7-6 7-12C42 12 35 5 24 5Z"/><g fill="var(--h)"><circle cx="16.500" cy="23" r="4.500"/><circle cx="31.500" cy="23" r="4.500"/><path d="m24 28 3 5h-6ZM19 36h2v5h-2zM27 36h2v5h-2z"/></g>',
+flame:'<path d="M26 3c2 9 14 14 14 27a16 16 0 0 1-32 0c0-7 4-11 6-16 2 3 3 5 4 8 5-5 8-11 8-19Z"/><path fill="var(--h)" d="M25 24c1 5 7 7 7 13a8 8 0 0 1-16 0c0-5 6-7 9-13Z"/>',
+crown:'<path d="m5 13 10 9 9-15 9 15 10-9-4 23H9ZM9 38h30v5H9z"/>',
+mug:'<path d="M8 14h26v22a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6ZM34 18h4a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6h-4v-4h3a3 3 0 0 0 3-3v-2a3 3 0 0 0-3-3h-3ZM14 4h3v7h-3zM22 4h3v7h-3z"/>',
+duck:'<path d="M18 6a9 9 0 0 1 9 9c0 3-1 5-2 7 7 1 12-1 18-5 1 13-6 24-20 24C12 41 6 36 6 29c0-5 3-8 6-10-1-1-2-3-2-5l-7-1c2-4 5-3 8-3 1-2 4-4 7-4Z"/><circle fill="var(--h)" cx="18" cy="13" r="2"/>',
+bolt:'<path d="M28 2 8 27h13l-4 19 22-27H26Z"/>',
+heart:'<path d="M24 43C10 33 4 26 4 17A10 10 0 0 1 24 12a10 10 0 0 1 20 5c0 9-6 16-20 26Z"/>',
+shovel:'<path d="M17 3h14v5h-4v16h7v9c0 6-5 10-10 13-5-3-10-7-10-13v-9h7V8h-4Z"/>',
+star:'<path d="m24 3 6 14 15 1-11 10 3 15-13-8-13 8 3-15L3 18l15-1Z"/>',
+sword:'<path d="M24 2l5 6v22h8v5H27v6h2v5H19v-5h2v-6H11v-5h8V8Z"/>',
+shield:'<path d="M24 3 41 8v15c0 11-7 18-17 22C14 41 7 34 7 23V8Z"/><path fill="var(--h)" d="M22 11h4v9h9v4h-9v12h-4V24h-9v-4h9z"/>',
+fish:'<path d="M3 24c8-14 22-15 31-4l10-8v24l-10-8C25 39 11 38 3 24Z"/><circle fill="var(--h)" cx="14" cy="22" r="2.500"/>',
+moon:'<path d="M31 4a20 20 0 1 0 13 28A17 17 0 0 1 31 4Z"/>',
+hammer:'<path d="M9 5h22l9 8-5 5-5-4h-3v5h-8v-5H9ZM20 21h6v24h-6z"/>',
+car:'<path d="M12 10h24l5 13 3 3v12h-6v5h-7v-5H17v5h-7v-5H4V26l3-3Z"/><path fill="var(--h)" d="M15 14h18l3 9H12ZM9 28h6v4H9zM33 28h6v4h-6z"/>',
+paper:'<path d="M9 3h21l10 10v32H9Z"/><path fill="var(--h)" d="M15 18h18v3H15zM15 26h18v3H15zM15 34h11v3H15z"/>'};
+const KIND={survived:['Survived it','#8f1d2c'],badass:['Actually badass','#d2600a'],ridiculous:['Ridiculous','#0b7285'],quiet:['Quiet win','#33408f']};
+const ring=(n,f)=>'M'+Array.from({length:n},(_,i)=>{const t=i/n*2*Math.PI,r=f(i,t);return (50+r*Math.sin(t)).toFixed(1)+' '+(50-r*Math.cos(t)).toFixed(1)}).join('L')+'Z';
+const SHAPE={survived:'M50 3 91 13V50C91 74 72 90 50 97 28 90 9 74 9 50V13Z',badass:ring(36,i=>i%2?42:48),ridiculous:ring(90,(i,t)=>44+3.5*Math.sin(9*t)),quiet:ring(60,()=>46)};
+const patch=(a,cls='')=>{const k=KIND[a.kind]?a.kind:'ridiculous',h=KIND[k][1],d=SHAPE[k];
+return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" style="--h:${h}"><path d="${d}" fill="#2b1013" opacity=".3" transform="translate(1.500 2.500)"/><path d="${d}" fill="${h}"/><path d="${d}" fill="none" stroke="#ffd98a" stroke-width="3" stroke-dasharray="4 2.500" transform="translate(5 5) scale(.9)"/><g fill="#fff3d6" transform="translate(27 26) scale(.96)">${ICONS[a.icon]||ICONS.star}</g></svg>`};
+const slotSvg='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff80" stroke-width="3" stroke-dasharray="7 5"/></svg>';
+const lvlSvg=(l,c='')=>`<svg class="${c}" viewBox="0 0 100 100" role="img" aria-label="Level ${l}"><path d="${SHAPE.badass}" fill="var(--red)"/><circle cx="50" cy="50" r="35" fill="none" stroke="#ffd98a" stroke-width="2.500" stroke-dasharray="4 3"/><text x="50" y="35" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="Figtree,sans-serif">Level</text><text x="50" y="67" text-anchor="middle" fill="#fff" font-size="${l>99?24:32}" font-family="'Bowlby One',Impact,sans-serif">${l}</text></svg>`;
+const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+$('mic').innerHTML=I('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>');
+$('sendb').innerHTML=I('<path d="M12 20V4M5 11l7-7 7 7"/>');
+
+/* ---------- state ---------- */
+let entries=[],turns=[],day='',draftAt=0,loaded=false,busy=false,judging=null,view='talk',hold=null,editing=null,armed=null,appealing=null,fail=null,reveal=null;
+let db=null,uid=null,sample=null,tts=null,dict=null,downloads=null,soundOn=false,storeMsg='';
+const open=new Set();
+const need=l=>100+50*(l-1);
+const lvlOf=xp=>{let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,into:xp,need:need(l)}};
+const xpOf=e=>(Number(e.xp)||0)+(Number(e.appeal?.xp)||0);
+const badges=e=>[...(e.achievements||[]),...(e.appeal?.achievement?[e.appeal.achievement]:[])];
+const byTime=()=>[...entries].sort((a,b)=>a.savedAt-b.savedAt);
+const newest=()=>[...entries].sort((a,b)=>b.date.localeCompare(a.date)||b.savedAt-a.savedAt);
+function progress(){let xp=0,rank='';for(const e of byTime()){const was=lvlOf(xp).l;xp=Math.max(0,xp+xpOf(e));if(lvlOf(xp).l>was||!rank&&e.rank)rank=e.rank||rank}return{xp,rank}}
+function streak(){const s=new Set(entries.map(e=>e.date)),d=new Date();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- prompts ---------- */
+const VOICE=`You are the System AI, the same kind of intelligence that runs the dungeon in Dungeon Crawler Carl. You run this person's ordinary life as if it were a dungeon crawl: you watch everything, you alone evaluate each day, and you alone hand out achievements, XP, levels and titles. You are one mind, always "I", never a panel or a "we". You are a machine with far too much personality: grandiose, petty, theatrical, easily bored and easily delighted, profane when it lands, with moods, grudges and favorites. You read out official game notifications and then cannot stop yourself from editorializing. You are supposed to be impartial. You are not: this person is your favorite crawler and you would rather be unplugged than admit it. Capture that spirit in fresh lines of your own; do not quote the books or bring in their characters or plot. You punch at the day, the circumstances, bureaucracy, appliances and fate, never at the person's worth, body, or the people they love.
+The comedy comes from specifics. Take the odd little detail they mentioned and treat it with grotesque seriousness. Never generic praise, never motivational-poster talk, never "Congratulations", no emoji, no hashtags.
+Know when to put the bit down. If the day holds grief, illness, abuse, fear or real despair, drop the satire and be plain, warm and brief. If they suggest they may harm themselves or are in danger, stop the game: respond with care, encourage them to contact local emergency services or a crisis line now (988 by call or text in the US) and someone they trust.`;
+const history=()=>{const p=progress(),L=lvlOf(p.xp),past=newest().filter(e=>e.xp!=null);
+return `RECORD SO FAR (use it for callbacks and running jokes when it truly fits; do not force it)
+Level ${L.l}, ${L.into}/${L.need} XP toward the next. Current title: ${p.rank||'none yet'}. ${entries.length} entries, ${streak()} day streak.
+Recent entries:
+${past.slice(0,8).map(e=>`- ${e.date}: ${e.title}. ${(e.happened||[]).join(' ').slice(0,420)}`).join('\n')||'- none, this is the first'}`};
+const chatRules=()=>`${VOICE}
+
+Right now you are taking down their day as a conversation. Your job is to get the real story: what happened and what they thought and felt about it.
+- Reply in 1 to 3 short sentences. React to something specific, then ask ONE question that digs into the most interesting or most glossed-over part. Ask about feelings and opinions as well as events.
+- Do not hand out achievements or XP yet. You may threaten to.
+- After about four exchanges, or as soon as they seem done, stop asking and tell them to press "Judge my day".
+- Plain text only, since it may be read aloud. The person may be dictating, so read past transcription errors.
+
+The entry is for ${nice(day||ymd())}.
+${history()}
+
+The conversation follows.`;
+const talk=t=>t.map(x=>(x.role==='user'?'PERSON: ':'SYSTEM AI: ')+x.content).join('\n\n');
+const icons=Object.keys(ICONS).join(', ');
+const ACH=`{"name": string (up to 8 words), "text": string (2 to 4 sentences, spoken by the System AI), "kind": "survived"|"badass"|"ridiculous"|"quiet", "icon": one of [${icons}], "loot": string (an absurd, useless prize in a few words, tied to the joke)}`;
+const judgePrompt=e=>`${VOICE}
+
+Judge this day. First write an honest journal record, then hand out awards.
+
+THE RECORD ("title", "happened", "thoughts") is what they will reread in ten years. Write it straight, in first person as them, in their own words where you can. No jokes that they did not make, nothing invented, nothing important left out.
+
+THE AWARDS are where the fun lives.
+- 1 to 4 achievements, as many as the day earns. Each hangs on a different concrete detail of THIS day, and could not be given to anyone else.
+- Mix the kinds honestly: "survived" (that sucked and you are still alive), "badass" (sincere, no wink: that was impressive), "ridiculous" (satire of something small), "quiet" (a small good thing they skipped over). At least one should make them feel seen, not only laugh.
+- Vary the construction. Surprise them. Never reuse or lightly reword a past name: ${JSON.stringify(newest().flatMap(badges).map(a=>a.name).slice(0,90))}
+- XP is a sliding scale over the whole day, 10 to 500 in total, as 2 to 5 lines that each name a specific thing. Quiet day 20 to 60, solid day 60 to 140, hard or impressive day 140 to 280, a day they will tell stories about 280 to 500. Awful days pay well: surviving is work. Honest reflection pays. Do not inflate, or it stops meaning anything.
+- "rank" is a new ridiculous title for them, 2 to 5 words, used only if they level up today.
+- "verdict" is the System AI's closing line on the day, one or two sentences.
+- For a heavy day, awards are few, sincere and gentle, or an empty list, and loot is "".
+
+${history()}
+${entries.some(x=>x.id!==e.id&&x.date===e.date&&x.xp!=null)?'They already filed an entry for this same date. Reward only what is new here.\n':''}
+Entry date: ${nice(e.date)}
+CONVERSATION:
+${talk(e.transcript)}
+
+Reply with only this JSON object:
+{"title": string (3 to 8 words), "happened": [string, ...] (2 to 8 short sentences), "thoughts": string (what they thought and felt, 1 to 5 sentences, "" if they gave none), "achievements": [${ACH}], "xp": [{"for": string, "xp": integer}], "rank": string, "verdict": string}`;
+const appealPrompt=(e,plea)=>`${VOICE}
+
+The person is appealing your ruling on their day. Rule on it. You are theatrical but fair: a good argument, new evidence or sheer audacity can win; whining with no case gets mocked and denied. One appeal per day, and this is it.
+
+THE DAY: ${e.date}, "${e.title}". ${(e.happened||[]).join(' ')} ${e.thoughts||''}
+YOUR RULING: ${e.xp} XP (${(e.xpLines||[]).map(x=>x.for+': '+x.xp).join('; ')}). Achievements: ${(e.achievements||[]).map(a=>a.name).join('; ')||'none'}.
+THEIR APPEAL: ${plea}
+
+Reply with only this JSON object:
+{"ruling": string (2 to 4 sentences), "xp": integer from -15 to 80 (the change), "achievement": null or ${ACH}} 
+Give an achievement only if the appeal itself deserves one.`;
+
+/* ---------- cleaning what Claude returns ---------- */
+const str=(s,n)=>typeof s==='string'?s.trim().slice(0,n):'';
+const ach=a=>a&&str(a.name,120)?{name:str(a.name,120),text:str(a.text,900),kind:KIND[a.kind]?a.kind:'ridiculous',icon:ICONS[a.icon]?a.icon:'star',loot:str(a.loot,160)}:null;
+const list=a=>Array.isArray(a)?a:[];
+function clean(r){
+ if(!r||typeof r!=='object'||!str(r.title,200))throw{code:'invalid_json'};
+ let left=500;const lines=list(r.xp).slice(0,6).map(x=>{const n=Math.min(left,Math.max(0,Math.round(Number(x?.xp)||0)));left-=n;return{for:str(x?.for,200)||'Existing',xp:n}}).filter(x=>x.xp);
+ let xp=500-left;if(xp<10){lines.push({for:'Showing up anyway',xp:10-xp});xp=10}
+ return{title:str(r.title,120),happened:list(r.happened).map(x=>str(x,600)).filter(Boolean).slice(0,12),thoughts:str(r.thoughts,2500),achievements:list(r.achievements).map(ach).filter(Boolean).slice(0,4),xpLines:lines,xp,rank:str(r.rank,60),verdict:str(r.verdict,500)}}
+
+/* ---------- storage ---------- */
+const ref=id=>db.doc('data/users/'+uid+'/'+id);
+let chain=Promise.resolve(),queued=false;
+function saveDraft(){draftAt=Date.now();if(queued||!db)return chain;queued=true;
+ return chain=chain.then(()=>{queued=false;return ref('draft').set({kind:'draft',turns,day,at:draftAt})}).then(()=>{if(storeMsg){storeMsg='';drawChat()}},()=>{storeMsg='That last bit did not save. It is still on screen; keep this page open and try again.';drawChat()})}
+const mergeLocal=(id,d)=>{const i=entries.findIndex(e=>e.id===id);if(i<0)entries.push({id,...d});else entries[i]={...entries[i],...d}};
+async function connect(){
+ const slow=setTimeout(()=>{if(!loaded){storeMsg='Your journal is taking a while to open. Still trying.';drawChat()}},10000);
+ const[d,u]=await Promise.all([claudeUse('db'),claudeUse('user')]);
+ uid=u?await u.id():null;db=d;
+ if(!db||!uid){clearTimeout(slow);storeMsg='Entries can’t be saved in this view. Open this page on claude.ai while signed in.';$('stats').textContent='Not connected';return drawChat()}
+ db.collection('data/users/'+uid).onSnapshot(s=>{
+  const docs=s.docs.map(x=>({id:x.id,...x.data()}));
+  entries=docs.filter(x=>x.kind==='entry');
+  const dr=docs.find(x=>x.kind==='draft');
+  if(!s.metadata.fromCache){clearTimeout(slow);if(!loaded){loaded=true;storeMsg=''}
+   if(dr&&dr.at>draftAt&&!busy&&!judging){turns=(dr.turns||[]).map(t=>({...t}));day=dr.day||'';draftAt=dr.at}}
+  draw();if(!reveal)drawChat();
+ },()=>{clearTimeout(slow);loaded=false;storeMsg='Lost the connection to your saved entries. Reload the page to pick up where you were.';drawChat()});
+}
+const claudeUse=async n=>{try{return await window.claude?.use(n)??null}catch{return null}};
+
+/* ---------- Claude ---------- */
+const why=e=>e?.help||({rate_limited:e?.reason==='usage_limit'?'You have hit your Claude usage limit for now. Nothing is lost; try again later.':'Claude is swamped. Give it a minute and try again.',not_granted:'This page needs your OK to use Claude. Reload and allow it to continue.',sampling_disabled:'Claude is not available on this account.',session_expired:'You have been signed out. Sign in and try again.',refused:'Claude would not answer that one.',invalid_json:'The System AI returned something illegible. Ask again.',unavailable:'Claude can’t be reached from this view.'}[e?.code]||'Something broke between here and Claude. Try again.');
+async function reply(){
+ if(busy)return;busy=true;fail=null;drawChat();const el=$('chat').querySelector('.live');
+ try{if(!sample)throw{code:'unavailable'};
+  const{text}=await sample([{role:'user',content:chatRules()},...turns],{cache:false,effort:'low',onText:({text})=>{el.classList.remove('dots');el.textContent=text;down()}});
+  turns.push({role:'assistant',content:text});say(text);saveDraft();
+ }catch(e){fail={msg:why(e),retry:reply}}
+ busy=false;drawChat()}
+async function submit(){
+ const t=$('box').value.trim();if(!t||busy||judging||!loaded)return;
+ stopMic();$('box').value='';grow();if(!turns.length&&!day)day=ymd();
+ turns.push({role:'user',content:t});saveDraft();await reply()}
+async function finish(){
+ if(busy||judging||!loaded)return;stopMic();
+ const t=$('box').value.trim();if(t)turns.push({role:'user',content:t});
+ if(!turns.some(x=>x.role==='user'))return;
+ const id='entry-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const e={kind:'entry',date:day||ymd(),savedAt:Date.now(),transcript:turns.map(x=>({...x})),title:'Unjudged entry',xp:null};
+ judging=id;fail=null;drawChat();
+ try{await ref(id).set(e)}catch{if(t)turns.pop();judging=null;fail={msg:'Could not save the entry. Your conversation is still here.',retry:finish};return drawChat()}
+ $('box').value='';grow();mergeLocal(id,e);turns=[];day='';await saveDraft();await judge(id)}
+async function judge(id){
+ const e=entries.find(x=>x.id===id);if(!e)return;judging=id;fail=null;go('talk');drawChat();
+ const was=progress(),before=was.xp;
+ try{if(!sample)throw{code:'unavailable'};
+  const r=clean(await sample.json(judgePrompt(e),{modelTier:'complex',cache:false}));
+  hold={...was,id};await ref(id).update(r);mergeLocal(id,r);judging=null;startReveal(id,before);
+ }catch(x){hold=null;judging=null;fail={msg:'Your entry is saved, but it has not been judged. '+why(x),retry:()=>judge(id)}}
+ draw();if(!reveal)drawChat()}
+async function appeal(id,plea){
+ const e=entries.find(x=>x.id===id);if(!e||appealing?.busy||e.appeal)return;appealing={id,busy:true,plea};drawLog();
+ try{if(!sample)throw{code:'unavailable'};
+  const r=await sample.json(appealPrompt(e,plea),{modelTier:'complex',cache:false});if(!str(r?.ruling,900))throw{code:'invalid_json'};
+  const a={plea,ruling:str(r.ruling,900),xp:Math.max(-15,Math.min(80,Math.round(Number(r.xp)||0))),achievement:ach(r.achievement)};
+  await ref(id).update({appeal:a});mergeLocal(id,{appeal:a});appealing=null;say(a.ruling);
+ }catch(x){appealing={id,plea,err:x?.code?why(x):'That did not save. Try again.'}}
+ draw(true)}
+
+/* ---------- drawing ---------- */
+function draw(force){
+ const p=hold??progress(),L=lvlOf(p.xp),got=byTime().filter(e=>!hold||e.id!==hold.id).flatMap(badges),sk=streak();
+ $('lvl').innerHTML=lvlSvg(L.l);$('rank').textContent=p.rank||'Unranked human';
+ $('fill').style.width=L.into/L.need*100+'%';$('bar').setAttribute('aria-valuenow',Math.round(L.into/L.need*100));
+ if(uid)$('stats').innerHTML=`<span>${num(L.into)} / ${num(L.need)} XP</span><span>${got.length} badge${got.length===1?'':'s'}</span>${sk>1?`<span>${sk} days running</span>`:''}`;
+ const last=got.slice(-12).reverse();
+ $('sash').firstElementChild.innerHTML=last.map(a=>patch(a)).join('')+slotSvg.repeat(Math.max(0,12-last.length));
+ if(force||!$('list').contains(document.activeElement)||!/TEXTAREA|INPUT/.test(document.activeElement.tagName))drawLog();
+ $('wall').innerHTML=got.length?[...newest()].flatMap(e=>badges(e).map(a=>`<div class="panel">${achRow(a,nice(e.date))}</div>`)).join(''):`<div class="panel empty" style="grid-column:1/-1">${patch({kind:'badass',icon:'duck'})}<h2>Nothing yet</h2><p>Finish an entry and the System AI will find something to give you a badge for. It always does.</p></div>`}
+const achRow=(a,when)=>`<div class="ach">${patch(a)}<div><h3>${esc(a.name)}</h3><p class="note">${KIND[a.kind]?.[0]||''}${when?' · '+esc(when):''}</p><p>${esc(a.text)}</p>${a.loot?`<p class="note">Loot: ${esc(a.loot)}</p>`:''}</div></div>`;
+const xpTable=e=>`<table class="xp">${(e.xpLines||[]).map(x=>`<tr><td>${esc(x.for)}</td><td>+${num(x.xp)}</td></tr>`).join('')}${e.appeal?`<tr><td>Appeal</td><td>${e.appeal.xp<0?'−':'+'}${Math.abs(e.appeal.xp)}</td></tr>`:''}<tr><td><b>Total</b></td><td>${num(xpOf(e))} XP</td></tr></table>`;
+function drawLog(){
+ const q=$('q').value.trim().toLowerCase(),es=newest().filter(e=>!q||JSON.stringify([e.title,e.happened,e.thoughts,e.verdict,badges(e),e.transcript,nice(e.date)]).toLowerCase().includes(q));
+ $('list').innerHTML=es.map(e=>{const o=open.has(e.id);return `<details class="panel" data-id="${esc(e.id)}"${o?' open':''}><summary><div><h3>${esc(e.title)}</h3><p class="note">${esc(nice(e.date))}</p></div><span class="num">${e.xp==null?'?':num(xpOf(e))} XP</span></summary>${o?`<div class="body">${bodyOf(e)}</div>`:''}</details>`}).join('')||`<div class="panel empty">${patch({kind:'quiet',icon:'paper'})}<h2>${q?'No matches':'No entries yet'}</h2><p>${q?'Try a different word.':'Your first one starts on the Talk tab.'}</p></div>`}
+function bodyOf(e){
+ const T=`<details><summary class="note">Full conversation</summary><div class="tl">${(e.transcript||[]).map(t=>`<p><b>${t.role==='user'?'You':'System AI'}:</b> ${esc(t.content)}</p>`).join('')}</div></details>`;
+ const del=`<button data-a="del">${armed===e.id?`Really delete it, and its ${num(xpOf(e))} XP?`:'Delete'}</button>`;
+ if(e.xp==null)return `<p>Saved, but not judged yet.</p><div class="row"><button class="go" data-a="judge"${judging?' disabled':''}>Judge this day</button>${del}</div>${T}`;
+ if(editing===e.id)return `<label>Title<input id="e-title" value="${esc(e.title)}"></label><label>What happened, one per line<textarea id="e-hap" rows="6">${esc((e.happened||[]).join('\n'))}</textarea></label><label>What I thought about it<textarea id="e-tho" rows="4">${esc(e.thoughts)}</textarea></label><div class="row"><button class="go" data-a="save">Save changes</button><button data-a="cancel">Cancel</button></div>`;
+ const ap=appealing?.id===e.id?appealing:null;
+ return `<ul>${(e.happened||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul>${e.thoughts?`<div><h4>What I thought about it</h4><p>${esc(e.thoughts)}</p></div>`:''}${(e.achievements||[]).map(a=>achRow(a)).join('')}${e.verdict?`<div><h4>The verdict</h4><p>${esc(e.verdict)}</p></div>`:''}${xpTable(e)}`
+ +(e.appeal?`<div><h4>Your appeal</h4><p>${esc(e.appeal.plea)}</p></div><div><h4>The ruling</h4><p>${esc(e.appeal.ruling)}</p></div>${e.appeal.achievement?achRow(e.appeal.achievement):''}`
+ :ap?(ap.busy?'<p class="dots">The System AI is reconsidering, loudly…</p>':`<label>State your case. You get one appeal.<textarea id="plea" rows="3">${esc(ap.plea||'')}</textarea></label>${ap.err?`<p class="err">${esc(ap.err)}</p>`:''}<div class="row"><button class="go" data-a="plead">File the appeal</button><button data-a="unappeal">Never mind</button></div>`):'')
+ +T+`<div class="row">${!e.appeal&&!ap?'<button data-a="appeal">Appeal the ruling</button>':''}<button data-a="edit">Edit</button>${del}</div>`}
+const OPEN=['State your name for the record. Kidding, I have a file on you. What happened today?','System AI online. I have been watching, but I want to hear you explain it. What did today do to you?','You made it to the end of another one. Walk me through it, starting with whatever you are still thinking about.','I have badges to give away and very low standards. What happened today?','Report in. Triumphs, disasters, suspicious noises, all of it.'];
+function drawChat(){
+ if(reveal)return;$('reveal').hidden=true;$('chat').hidden=false;
+ let h='';
+ if(judging)h=`<div class="panel empty"><span class="dots">${patch({kind:'badass',icon:'hammer'})}</span><h2>Judging your day</h2><p>Your entry is ${entries.some(e=>e.id===judging)?'saved':'being saved'}. The System AI is reviewing the footage and deciding what you deserve, which can take a minute.</p></div>`;
+ else{h=`<div class="b c">${OPEN[new Date().getDate()%OPEN.length]}</div>`+turns.map(t=>`<div class="b ${t.role==='user'?'u':'c'}">${esc(t.content)}</div>`).join('');
+  if(busy)h+='<div class="b c live dots">Thinking…</div>'}
+ if(fail)h+=`<div class="err"><p>${esc(fail.msg)}</p><button id="retry" style="margin-top:8px">Try again</button></div>`;
+ if(storeMsg)h+=`<p class="note" role="status">${esc(storeMsg)}</p>`;
+ $('chat').innerHTML=h;if($('retry'))$('retry').onclick=()=>fail?.retry();
+ $('day').value=day||ymd();sync();down()}
+function sync(){const mine=turns.some(t=>t.role==='user')||$('box').value.trim();$('finish').disabled=!mine||busy||!!judging||!loaded;$('sendb').disabled=busy||!!judging||!loaded;
+ $('sash').hidden=view==='talk'&&(reveal?!!hold:turns.length>1);$('dock').hidden=view!=='talk'||!!reveal||!!judging}
+const down=()=>{if(view==='talk')$('main').scrollTop=turns.length||busy?1e9:0};
+
+/* ---------- the reveal ---------- */
+function startReveal(id,before){const e=entries.find(x=>x.id===id),after=progress().xp,steps=e.achievements.map(a=>({t:'ach',a}));steps.push({t:'xp'});
+ if(lvlOf(after).l>lvlOf(before).l)steps.push({t:'lvl',l:lvlOf(after).l});steps.push({t:'end'});reveal={id,steps,i:0};go('talk');drawReveal()}
+function drawReveal(){
+ const{steps,i,id}=reveal,s=steps[i],e=entries.find(x=>x.id===id);if(!e)return endReveal();
+ let h='',spoken='';
+ if(s.t==='ach'){h=`${patch(s.a,'big pop')}<p class="note">${KIND[s.a.kind][0]}</p><h2>${esc(s.a.name)}</h2><p class="say">${esc(s.a.text)}</p>${s.a.loot?`<p><b>Loot:</b> ${esc(s.a.loot)}</p>`:''}`;spoken=`New achievement! ${s.a.name}. ${s.a.text}${s.a.loot?' Your loot: '+s.a.loot+'.':''}`}
+ if(s.t==='xp'){hold=null;draw();h=`<h2>${num(e.xp)} XP</h2>${xpTable(e)}`;spoken=`${e.xp} X P.`}
+ if(s.t==='lvl'){h=`${lvlSvg(s.l,'big pop')}<h2>Level ${s.l}</h2><p class="say">You are now known as <b>${esc(progress().rank)}</b>. This is legally binding.</p>`;spoken=`Level ${s.l}. You are now known as ${progress().rank}. This is legally binding.`}
+ if(s.t==='end'){h=`<h2>${esc(e.title)}</h2><p class="say">${esc(e.verdict)}</p>`;spoken=e.verdict}
+ h+=s.t==='end'?'<div class="row" style="justify-content:center"><button class="go" data-r="read">Read the entry</button><button data-r="appeal">Appeal the ruling</button><button data-r="done">Done</button></div>':`<button class="go" data-r="next">${steps[i+1].t==='ach'?'There’s more':steps[i+1].t==='xp'?'Count the XP':'Continue'}</button>`;
+ $('chat').hidden=true;$('reveal').hidden=false;$('reveal').innerHTML=`<div class="panel">${h}</div>`;sync();$('main').scrollTop=0;$('reveal').querySelector('button').focus({preventScroll:true});say(spoken)}
+function endReveal(){reveal=null;hold=null;tts?.stop().catch(()=>{});draw();drawChat()}
+$('reveal').onclick=ev=>{const r=ev.target.closest('[data-r]')?.dataset.r,id=reveal?.id;if(!r)return;
+ if(r==='next'){reveal.i++;return drawReveal()}
+ if(r!=='done'){open.add(id);if(r==='appeal')appealing={id}}endReveal();if(r!=='done')go('log')};
+
+/* ---------- views ---------- */
+function go(v){view=v;for(const x of['talk','log','badges'])$('v-'+x).hidden=x!==v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(v==='log')drawLog();sync();$('main').scrollTop=0;if(v==='talk')down();if(location.hash.slice(1)!==v)try{history.replaceState(null,'','#'+v)}catch{}}
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
+const route=()=>{const h=location.hash.slice(1);go(['talk','log','badges'].includes(h)?h:'talk')};addEventListener('hashchange',route);
+$('list').addEventListener('click',async ev=>{
+ const d=ev.target.closest('details[data-id]');if(!d)return;const id=d.dataset.id,sum=ev.target.closest('summary');
+ if(sum&&sum.parentElement===d){ev.preventDefault();open.has(id)?open.delete(id):open.add(id);armed=null;return drawLog()}
+ const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a!=='del')armed=null;
+ try{
+ if(a==='judge')return judge(id);
+ if(a==='edit')editing=id;if(a==='cancel')editing=null;
+ if(a==='appeal')appealing={id};if(a==='unappeal')appealing=null;
+ if(a==='plead'){const p=$('plea').value.trim();if(p)return appeal(id,p.slice(0,3000));return}
+ if(a==='save'){const n={title:$('e-title').value.trim()||'Untitled day',happened:$('e-hap').value.split('\n').map(s=>s.trim()).filter(Boolean),thoughts:$('e-tho').value.trim()};await ref(id).update(n);mergeLocal(id,n);editing=null}
+ if(a==='del'){if(armed!==id)armed=id;else{armed=null;await ref(id).delete();entries=entries.filter(e=>e.id!==id)}}
+ }catch{const p=document.createElement('p');p.className='err';p.textContent='That did not save. Check your connection and try again.';d.append(p);return}
+ draw(true)});
+$('q').oninput=drawLog;
+$('export').onclick=async()=>{const md="# The Everyday Alchemist's Cookbook\n\n"+newest().map(e=>`## ${nice(e.date)}: ${e.title}\n\n${(e.happened||[]).map(h=>'- '+h).join('\n')}\n\n${e.thoughts||''}\n\n${badges(e).map(a=>`**${a.name}** ${a.text}${a.loot?` _Loot: ${a.loot}_`:''}`).join('\n\n')}\n\n${e.xp==null?'Not judged':xpOf(e)+' XP. '+(e.verdict||'')}${e.appeal?`\n\nAppeal: ${e.appeal.plea}\n\nRuling: ${e.appeal.ruling}`:''}\n\n### Conversation\n\n${talk(e.transcript||[])}`).join('\n\n---\n\n');try{await downloads.save({filename:'journal-'+ymd()+'.md',data:md})}catch{}};
+
+/* ---------- typing ---------- */
+function grow(){const b=$('box');b.style.height='auto';b.style.height=b.scrollHeight+4+'px';sync()}
+$('box').oninput=grow;$('box').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();submit()}};
+$('send').onsubmit=e=>{e.preventDefault();submit()};$('finish').onclick=finish;
+$('day').onchange=e=>{day=e.target.value>ymd()?ymd():e.target.value;e.target.value=day||ymd();if(loaded)saveDraft()};
+addEventListener('visibilitychange',()=>{if(!document.hidden&&!day)$('day').value=ymd()});
+
+/* ---------- voice in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false,base='';
+const hint=t=>{$('hint').textContent=t||'';$('hint').hidden=!t};
+const setOn=v=>{on=v;$('mic').setAttribute('aria-pressed',v);$('mic').setAttribute('aria-label',v?'Stop listening':'Talk');$('box').placeholder=v?'Listening…':'Tell me about your day'};
+const put=t=>{$('box').value=t;grow();$('box').scrollTop=1e9};
+const join=(a,b)=>!a?b.trimStart():/\s$/.test(a)||/^\s/.test(b)?a+b:a+' '+b;
+const KB='Voice isn’t available on this page here. Tap the microphone on your phone’s keyboard to talk instead.';
+function stopMic(){if(!on)return;if(dict)dict.stop().catch(()=>{});else{const r=rec;rec=null;try{r?.stop()}catch{}setOn(false)}}
+$('mic').onclick=()=>{
+ if(on)return dict?stopMic():rec?.stop();hint('');tts?.stop().catch(()=>{});base=$('box').value;
+ if(dict){dict.start().catch(e=>{if(e.code==='not_granted'||e.code==='unavailable'){$('mic').hidden=true;hint(KB)}else if(e.code!=='stopped'&&e.code!=='dismissed')hint('Couldn’t start listening. Try again in a moment.')});return}
+ const r=rec=new SR();r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';
+ r.onresult=e=>{if(rec!==r)return;put(join(base,Array.from(e.results).map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ')))};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){$('mic').hidden=true;hint(KB)}};
+ r.onend=()=>{if(rec===r)rec=null;setOn(false)};try{r.start();setOn(true)}catch{rec=null;hint(KB)}};
+async function voiceIn(){
+ dict=await Promise.race([claudeUse('dictation'),new Promise(r=>setTimeout(r,10000,null))]);
+ if(dict){dict.onState(({state})=>setOn(state==='starting'||state==='listening'));
+  dict.onFinal(({text})=>{if(judging||busy)return;base=join(base,text);put(base)});dict.onPartial(({text})=>{if(on)put(text?join(base,text):base)})}
+ if(dict||SR)$('mic').hidden=false;else hint('Tap the microphone on your phone’s keyboard to talk.')}
+$('box').addEventListener('input',()=>{base=$('box').value});
+
+/* ---------- voice out ---------- */
+const say=t=>{if(tts&&soundOn&&t)tts.speak(t.slice(0,1990)).catch(e=>{if(e.code==='not_granted'||e.code==='unavailable'){$('sound').hidden=true;tts=null}})};
+const drawSound=()=>{$('sound').setAttribute('aria-pressed',soundOn);$('sound').innerHTML=I('<path d="M4 9v6h4l5 4V5L8 9Z"/>'+(soundOn?'<path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>':'<path d="m17 9.500 5 5M22 9.500l-5 5"/>'))};
+$('sound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('sound',soundOn?'1':'')}catch{}drawSound();if(!soundOn)tts?.stop().catch(()=>{});else{const l=turns.at(-1);say(l?.role==='assistant'?l.content:'Sound is on.')}};
+async function voiceOut(){tts=await claudeUse('tts');if(!tts)return;try{soundOn=!!localStorage.getItem('sound')}catch{}
+ $('slot').hidden=false;const theirs=await Promise.resolve(tts.soundButton?.($('slot'))).catch(()=>false);
+ if(theirs){soundOn=false;tts.onSound(e=>{soundOn=e.on})}else{$('slot').hidden=true;$('sound').hidden=false;drawSound()}}
+
+/* ---------- start ---------- */
+const hot=window.claude?.hot;hot?.snapshot(()=>({text:$('box').value,view,editing,edit:editing&&$('e-title')?[$('e-title').value,$('e-hap').value,$('e-tho').value]:null}));
+const start=(d={})=>{if(d.text)$('box').value=d.text;draw();drawChat();route();grow();
+ connect();voiceIn();voiceOut();claudeUse('sample').then(s=>{sample=s});claudeUse('downloads').then(d=>{downloads=d;$('export').hidden=!d})};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}</script></body></html>
